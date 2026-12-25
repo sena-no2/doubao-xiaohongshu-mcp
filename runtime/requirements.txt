@@ -1,0 +1,2 @@
+# CPU OCR dependencies used by runtime/ocr.py
+rapidocr-onnxruntime

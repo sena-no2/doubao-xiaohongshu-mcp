@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "doubao-xiaohongshu": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "/ABS/PATH/doubao-xiaohongshu/server.mjs"
+      ],
+      "cwd": "/ABS/PATH/doubao-xiaohongshu",
+      "disabled": false
+    }
+  }
+}

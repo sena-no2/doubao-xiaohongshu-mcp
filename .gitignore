@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log
+*.key
+*.pem
+.DS_Store
+Thumbs.db
+runtime/node.exe
+runtime/ocr-libs/
+data/
+state/
+exports/
