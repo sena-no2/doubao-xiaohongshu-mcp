@@ -1,4 +1,4 @@
-# doubao-xiaohongshu · 豆包 × 小红书公开笔记分析
+# 豆包 × 小红书图文/视频笔记分析 MCP：正文、图内 OCR、评论区与视频口播
 
 > 本地 **STDIO MCP 连接器 + 豆包技能**：真实读取公开小红书图文/视频笔记，输出可追溯的正文、图内 OCR、评论区实际可见内容与视频口播初筛转写，让豆包据证据总结，而不是靠标题猜。
 
@@ -9,7 +9,7 @@
 - **正文**：标题、作者、发布时间、话题/标签、公开互动快照、页面正文原文；整理成摘要时标为“作者说法”而非已核实事实。
 - **图片文字**：下载真实 WebP/JPEG 等图片，本地 RapidOCR（ONNXRuntime CPU）逐张识别；最终报告默认阈值 `XHS_OCR_MIN_SCORE=0.90`，低置信候选不引用但保留丢弃计数。支持图文多图；Live Photo 仅静态封面。装饰字、手写、英文招牌等仍可能误读，高置信不是正确率保证。**不描述人物、风景、穿搭、动作、表情、构图。**
 - **评论区**：匿名独立浏览器渲染，逐条保存作者/是否作者回复/时间/属地/赞/页面回复数/可见文字，并核对页面标称总数、实际总数、缺口与未展开入口。登录墙后的评论、未展开回复、纯表情/图片留言不会补造。报告≠完整数据库。
-- **视频笔记**：尝试下载可用视频流、ffmpeg 抽音轨，复用 `doubao-douyin/runtime` 的 faster-whisper small 本地转写；封面也按 OCR 处理。机器转写可能同音/术语误识别，“通过初步筛查”≠逐字准确，不声称看过视频动作或验证其建议正确性。
+- **视频笔记**：尝试下载可用视频流、ffmpeg 抽音轨，复用 `doubao-douyin-mcp/runtime` 的 faster-whisper small 本地转写；封面也按 OCR 处理。机器转写可能同音/术语误识别，“通过初步筛查”≠逐字准确，不声称看过视频动作或验证其建议正确性。
 - **隐私**：只处理公开页面；不读私信、通知、订单等账号私密信息，不接触用户默认 Edge profile/cookie，不绕过登录/验证码。报告中的签名媒体 URL 不落盘、不写日志。
 
 ## 实测案例（开发时真实样本，仅作透明记录）
@@ -31,9 +31,9 @@
 
 ## 从源码安装
 
-1. 准备 Windows、Microsoft Edge（或 Chromium 兼容）、Node.js 22+、Python 3.11+、ffmpeg。克隆本仓库为 `doubao-xiaohongshu`，并在**同一父目录**克隆配套 [doubao-douyin](https://github.com/sena-no2/doubao-douyin) 为 `doubao-douyin`（视频转写从 `../doubao-douyin/runtime` 读取 ffmpeg/转写脚本/模型；仅使用图文 OCR 的路径不需要 ffmpeg/whisper）。
+1. 准备 Windows、Microsoft Edge（或 Chromium 兼容）、Node.js 22+、Python 3.11+、ffmpeg。克隆本仓库为 `doubao-xiaohongshu-mcp`，并在**同一父目录**克隆配套 [doubao-douyin-mcp](https://github.com/sena-no2/doubao-douyin-mcp)（默认目录名 `doubao-douyin-mcp`）。视频转写会优先从 `../doubao-douyin-mcp/runtime` 读取 ffmpeg/转写脚本/模型，并兼容已有检出目录名 `../doubao-douyin/runtime`；仅使用图文 OCR 的路径不需要 ffmpeg/whisper。
 2. `pip install -r runtime/requirements.txt -t runtime/ocr-libs`（RapidOCR CPU 依赖；需要与所用的 Python/平台兼容的 ONNXRuntime wheels）。设置 `XHS_PYTHON` 指向安装好依赖的 Python。代码默认从 `runtime/ocr-libs` 加载。
-3. 按 doubao-douyin 的说明准备共享 runtime：`ffmpeg.exe`、`transcribe.py`、faster-whisper 依赖/模型；设 `DOUYIN_WHISPER_MODEL`（默认small）、`HF_ENDPOINT` 等。可选 `XHS_OCR_MIN_SCORE`、`XHS_OCR_TIMEOUT_MS`、`XHS_TRANSCRIBE_TIMEOUT_MS`。
+3. 按 doubao-douyin-mcp 的说明准备共享 runtime：`ffmpeg.exe`、`transcribe.py`、faster-whisper 依赖/模型；设 `DOUYIN_WHISPER_MODEL`（默认small）、`HF_ENDPOINT` 等。可选 `XHS_OCR_MIN_SCORE`、`XHS_OCR_TIMEOUT_MS`、`XHS_TRANSCRIBE_TIMEOUT_MS`。
 4. 在豆包自定义连接器选 STDIO，命令=node、参数=本仓库 `server.mjs` 绝对路径；示例 [examples/mcp.example.json](examples/mcp.example.json)。上传 [skill/xiaohongshu-analyst/SKILL.md](skill/xiaohongshu-analyst/SKILL.md) 为技能。在「豆包工作」模式使用；普通聊天不保证调用工具。修改服务代码后彻底重启客户端以加载新进程。
 
 > 仓库仅源码与技能：不包含 node.exe、281MB OCR 依赖、ffmpeg、模型、下载的笔记/用户头像/评论数据、运行日志或豆包登录态。Windows参考实现未做 macOS/Linux 交叉测试；欢迎移植 PR。
